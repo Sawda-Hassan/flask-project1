@@ -47,11 +47,14 @@
                             <input type="email" id="email" name="email" class="form-control">
                         </div>
                         <div class="form-group">
-                            <label>User Type</label>
-                            <select class="select" id="user_type" name="user_type">
-                                <option selected="selected">Admin</option>
-                                <option>Normal</option>
-                            </select>
+                            <div class="form-group">
+    <label>Role</label>
+    <select id="role_id" name="role_id" class="form-control" required></select>
+
+        
+    </select>
+</div>
+
                         </div>
                         <div class="form-group">
                             <label>User Status</label>
@@ -94,6 +97,23 @@
 
 <!-- Custom JS -->
 <script src="{{ url_for('static', filename='assets/js/app.js')}}"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+
+<script>
+$("#role_id").select2({
+    placeholder: "Select role",
+    ajax: {
+        url: "/roles/select2",
+        dataType: "json",
+        delay: 200,
+        processResults: function(data){
+            return { results: data };
+        }
+    }
+});
+</script>
+
 
 </body>
 </html>

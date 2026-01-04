@@ -1,130 +1,175 @@
 <!DOCTYPE html>
 <html lang="en">
-    <!-- Head -->
     {% include 'layouts/head.html' %}
-    <!-- /Head -->
-    <body>
-        <!-- Main Wrapper -->
-        <div class="main-wrapper">
+<body>
+<div class="main-wrapper">
 
-            <!-- Header -->
-            {% include 'layouts/header.html' %}
-            <!-- /Header -->
+    {% include 'layouts/header.html' %}
+    {% include 'layouts/sidebar.html' %}
 
-            <!-- Sidebar -->
-            {% include 'layouts/sidebar.html' %}
-            <!-- /Sidebar -->
+    <div class="page-wrapper">
+        <div class="content container-fluid">
 
-            <!-- Page Wrapper -->
-            <div class="page-wrapper">
-
-                <!-- Page Content -->
-                <div class="content container-fluid">
-
-                    <!-- Page Header -->
-                    <div class="page-header">
-                        <div class="row align-items-center">
-                            <div class="col">
-                                <h3 class="page-title">Roles</h3>
-                                <ul class="breadcrumb">
-                                    <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Settings</a></li>
-                                    <li class="breadcrumb-item active">Role</li>
-                                </ul>
-                            </div>
-                            <div class="col-auto float-right ml-auto">
-                                <a href="{{ url_for('role_add') }}" class="btn add-btn"><i class="fa fa-plus"></i> Create Role</a>
-                            </div>
-                        </div>
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h3 class="page-title">Roles</h3>
+                        <ul class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{{ url_for('home') }}">Settings</a>
+                            </li>
+                            <li class="breadcrumb-item active">Roles</li>
+                        </ul>
                     </div>
-                    <!-- /Page Header -->
-
-                    <!-- Flash messages -->
-                    {% with messages = get_flashed_messages(with_categories=true) %}
-                        {% if messages %}
-                            {% for category, message in messages %}
-                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                                    {{ message }}
-                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                            {% endfor %}
-                        {% endif %}
-                    {% endwith %}
-
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="table-responsive">
-                                <table class="table table-striped custom-table mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Full Name</th>
-                                            <th>ID</th>
-                                            <th>Description</th>
-                                            <th class="text-right">Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for row in data %}
-                                            <tr>
-                                                <td>{{ row.full_name }}</td>
-                                                <td>{{ row.username }}</td>
-                                                <td>{{ row.email }}</td>
-                                                <td class="text-right">
-                                                    <div class="dropdown dropdown-action">
-                                                        <a href="#" class="action-icon dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
-                                                            <i class="material-icons">more_vert</i>
-                                                        </a>
-                                                        <div class="dropdown-menu dropdown-menu-right">
-                                                            <a class="dropdown-item" href="{{ url_for('role_edit', role_id=row.id) }}">
-                                                                <i class="fa fa-pencil m-r-5"></i> Edit
-                                                            </a>
-                                                            <a class="dropdown-item" href="{{ url_for('role_delete', role_id=row.id) }}">
-                                                                <i class="fa fa-trash-o m-r-5"></i> Delete
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        {% else %}
-                                            <tr>
-                                                <td colspan="4" class="text-center">No roles found</td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="col-auto float-right ml-auto">
+                        <a href="{{ url_for('role_add') }}" class="btn add-btn">
+                            <i class="fa fa-plus"></i> Create Role
+                        </a>
                     </div>
-
                 </div>
-                <!-- /Page Content -->
-
             </div>
-            <!-- /Page Wrapper -->
+            <!-- /Page Header -->
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="row">
+                <div class="col-md-12">
+
+                    <!-- ===================== -->
+                    <!--  FILTERS SECTION      -->
+                    <!-- ===================== -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <input id="roleSearch" class="form-control" placeholder="Search roles...">
+                        </div>
+
+                        <div class="col-md-3">
+                            <select id="roleStatus" class="form-control">
+                                <option value="">All Status</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ===================== -->
+                    <!--  TABLE                -->
+                    <!-- ===================== -->
+                    <div class="table-responsive">
+                        <table class="table table-striped custom-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Role Name</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                            {% for row in data %}
+                            <tr>
+                                <td>{{ row.id }}</td>
+                                <td>{{ row.name }}</td>
+                                <td>{{ row.description }}</td>
+
+                                <td>
+                                    {% if row.is_active %}
+                                        <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="text-right">
+                                    <div class="dropdown dropdown-action">
+                                        <a href="#" class="action-icon dropdown-toggle" data-toggle="dropdown">
+                                            <i class="material-icons">more_vert</i>
+                                        </a>
+
+                                        <a class="dropdown-item" href="{{ url_for('role_edit', role_id=row.id) }}">
+                                            <i class="fa fa-pencil m-r-5"></i> Edit
+                                        </a>
+
+                                        <button type="button"
+                                                class="dropdown-item btn-delete"
+                                                data-url="{{ url_for('role_delete', role_id=row.id) }}">
+                                            <i class="fa fa-trash-o m-r-5"></i> Delete
+                                        </button>
+
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+            </div>
 
         </div>
-        <!-- /Main Wrapper -->
+    </div>
 
-        <!-- jQuery -->
-        <script src="{{ url_for('static', filename='assets/js/jquery-3.5.1.min.js') }}"></script>
+</div>
 
-        <!-- Bootstrap Core JS -->
-        <script src="{{ url_for('static', filename='assets/js/popper.min.js') }}"></script>
-        <script src="{{ url_for('static', filename='assets/js/bootstrap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/jquery-3.5.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/bootstrap.min.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/app.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-        <!-- Slimscroll JS -->
-        <script src="{{ url_for('static', filename='assets/js/jquery.slimscroll.min.js') }}"></script>
+<!-- SweetAlert Delete -->
+<script>
+$(document).on("click", ".btn-delete", function (e) {
+    e.preventDefault();
+    let url = $(this).data("url");
 
-        <!-- Select2 JS -->
-        <script src="{{ url_for('static', filename='assets/js/select2.min.js') }}"></script>
+    Swal.fire({
+        title: "Are you sure?",
+        text: "This role will be permanently deleted.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes, delete",
+        cancelButtonText: "Cancel"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $("<form>", {action: url, method: "post"}).appendTo("body").submit();
+        }
+    });
+});
+</script>
 
-        <!-- Datetimepicker JS -->
-        <script src="{{ url_for('static', filename='assets/js/moment.min.js') }}"></script>
-        <script src="{{ url_for('static', filename='assets/js/bootstrap-datetimepicker.min.js') }}"></script>
+<!-- Client-Side Filters -->
+<script>
+$("#roleSearch, #roleStatus").on("keyup change", function () {
+    let search = $("#roleSearch").val().toLowerCase();
+    let status = $("#roleStatus").val();
 
-        <!-- Custom JS -->
-        <script src="{{ url_for('static', filename='assets/js/app.js') }}"></script>
+    $("table tbody tr").each(function () {
+        let text = $(this).text().toLowerCase();
+        let rowStatus = $(this).find(".badge").text().trim();
 
-    </body>
+        let matchSearch = text.includes(search);
+        let matchStatus = !status || rowStatus === status;
+
+        $(this).toggle(matchSearch && matchStatus);
+    });
+});
+</script>
+
+</body>
 </html>
